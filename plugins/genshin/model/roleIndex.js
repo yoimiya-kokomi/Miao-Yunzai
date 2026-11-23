@@ -20,7 +20,7 @@ export default class RoleIndex extends base {
     this.area = {
       蒙德: 1,
       璃月: 2,
-      雪山: 3,
+      龙脊雪山: 3,
       稻妻: 4,
       渊下宫: 5,
       层岩巨渊: 6,
@@ -277,9 +277,39 @@ export default class RoleIndex extends base {
 
     resIndex.world_explorations = lodash.orderBy(resIndex.world_explorations, ["id"], ["desc"])
 
+    const displayExplor = {}
+    for (const display of resIndex.world_exploration_display || []) {
+      displayExplor[display.exploration_id] = display.group?.items || []
+    }
+
+    const exLine = {
+      8: [
+        area => ({
+          name: "声望",
+          text: `${area.level}级`,
+        }),
+        area => ({
+          name: "梦之树",
+          text: `${area.offerings?.[0]?.level ?? 0}级`,
+        }),
+      ],
+      19: [
+        area => ({
+          name: "摹忆中枢",
+          text: `${area.offerings?.[0]?.level ?? 0}级`,
+        }),
+      ],
+      20: [
+        area => ({
+          name: "影域解析",
+          text: `${area.offerings?.[0]?.level ?? 0}级`,
+        }),
+      ],
+    }
+
     let explor = []
     for (let val of resIndex.world_explorations) {
-      if ([7, 11, 12, 13].includes(val.id)) continue
+      if ([3, 5, 6, 7, 10, 11, 12, 13, 14, 16, 18].includes(val.id)) continue
 
       val.name = this.areaName[val.id]
         ? this.areaName[val.id]
@@ -294,45 +324,21 @@ export default class RoleIndex extends base {
           },
         ],
       }
+      const group = displayExplor[val.id] || []
 
-      if (val.id == 10) tmp.line = []
+      for (const item of group) {
+        const aid = item.area_ids?.find(id => [10, 6].includes(id)) ?? item.area_ids?.[0]
 
-      if (["蒙德", "璃月", "稻妻", "须弥", "枫丹"].includes(val.name)) {
-        tmp.line.push({ name: "声望", text: `${val.level}级` })
-      }
-
-      if ([6, 10].includes(val.id)) {
-        let oidArr = [7]
-        if (val.id == 10) oidArr = [13, 12, 11]
-        for (let oid of oidArr) {
-          let underground = lodash.find(resIndex.world_explorations, function (o) {
-            return o.id == oid
+        if (aid && this.areaName[aid]) {
+          tmp.line.push({
+            name: this.areaName[aid],
+            text: `${item.exploration_percentage / 10}%`,
           })
-          if (underground) {
-            tmp.line.push({
-              name: this.areaName[underground.id],
-              text: `${underground.exploration_percentage / 10}%`,
-            })
-          }
         }
       }
 
-      if (
-        ["雪山", "稻妻", "层岩巨渊", "须弥", "枫丹", "沉玉谷", "纳塔", "空之神殿"].includes(
-          val.name,
-        )
-      ) {
-        if (val.offerings[0].name.includes("流明石")) {
-          val.offerings[0].name = "流明石"
-        }
-        if (val.offerings[0].name.includes("摹忆中枢")) {
-          val.offerings[0].name = "摹忆中枢"
-        }
-
-        tmp.line.push({
-          name: val.offerings[0].name,
-          text: `${val.offerings[0].level}级`,
-        })
+      for (const ext of exLine[val.id] || []) {
+        tmp.line.push(ext(val))
       }
 
       explor.push(tmp)
