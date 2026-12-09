@@ -143,6 +143,8 @@ bash <(curl -L https://raw.gitcode.com/TimeRainStarSky/Yunzai/raw/main/lib/tools
 
 ## 使用教程
 
+未配置 `server.auth` 时，HTTP、HTTPS、WS 和 WSS 仅允许本机回环直连，请使用 `localhost` 或回环 IP。局域网、Docker 跨容器及经反向代理访问时，请在 `config/config/server.yaml` 中设置有效凭据，并使用 HTTPS 或 WSS。连接经代理或隧道转发后可能表现为回环直连，部署时应启用鉴权。
+
 1. 推荐安装插件(可选)
 
 ```

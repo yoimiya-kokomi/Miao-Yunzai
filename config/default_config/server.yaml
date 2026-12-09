@@ -4,7 +4,7 @@ url: http://localhost:2536
 port: 2536
 # 服务器缺省跳转地址
 redirect: https://git.trss.me/Yunzai
-# 服务器鉴权
+# 未配置鉴权时仅允许本机回环直连。局域网、Docker 跨容器和反向代理访问须配置鉴权。
 auth:
 # Authorization: Bearer <access_token>
 https:
