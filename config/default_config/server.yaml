@@ -5,10 +5,10 @@ port: 2536
 # 服务器缺省跳转地址
 redirect: https://git.trss.me/Yunzai
 # 未配置鉴权时仅允许本机回环直连。局域网、Docker 跨容器和反向代理访问须配置鉴权。
-auth:
-# Authorization: Bearer <access_token>
-https:
-# url: https://localhost:2537
-# port: 2537
-# key: config/localhost.key
-# cert: config/localhost.crt
+# auth:
+#   Authorization: Bearer <access_token>
+# https:
+#   url: https://localhost:2537
+#   port: 2537
+#   key: config/localhost.key
+#   cert: config/localhost.crt
