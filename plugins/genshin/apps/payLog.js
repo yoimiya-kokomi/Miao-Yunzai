@@ -1,5 +1,5 @@
 import plugin from "../../../lib/plugins/plugin.js"
-import { PayData, renderImg } from "../model/payLogData.js"
+import { PayData, renderImgData } from "../model/payLogData.js"
 import NoteUser from "../model/mys/NoteUser.js"
 import url from "url"
 import fs from "fs"
@@ -57,16 +57,16 @@ export class payLog extends plugin {
     // 如果用户没有绑定ck，就直接发送保存的数据
     if (!mainUid) {
       let key = Object.keys(data)
-      let img = await renderImg(data[key[0]])
-      this.reply(img)
+      let img = await renderImgData(data[key[0]])
+      this.reply(await this.renderImg("genshin", "html/payLog/payLog", img, { retType: "base64" }))
       return true
     }
 
     // 判断已有数据里是否有该uid的数据
     if (data[mainUid]) {
       // 如果有该uid的数据，就发送
-      let img = await renderImg(data[mainUid])
-      this.reply(img)
+      let img = await renderImgData(data[mainUid])
+      this.reply(await this.renderImg("genshin", "html/payLog/payLog", img, { retType: "base64" }))
       return true
     } else {
       // 没有就获取
@@ -84,20 +84,20 @@ export class payLog extends plugin {
 
     // 判断字段中是否有authkey
     if (!this.e.msg.includes("authkey")) {
-      this.reply("链接无效,请重新发送")
+      this.reply("链接无效，请重新发送")
       return false
     }
 
     // 解析出authKey
     let match = this.e.msg.match(/&authkey=([^&\s\u4e00-\u9fa5]+)/)
     if (!match) {
-      this.reply("链接无效,请重新发送")
+      this.reply("链接无效，请重新发送")
       return false
     }
     this.authKey = decodeURIComponent(match[1])
 
     // 获取数据
-    this.reply("正在获取消费数据,可能需要30s~~")
+    this.reply("正在获取消费数据，可能需要30s~~")
     let data = new PayData(this.authKey)
     let imgData = await data.filtrateData()
     if (imgData?.errorMsg) {
@@ -106,8 +106,8 @@ export class payLog extends plugin {
     }
 
     // 发送图片
-    let img = await renderImg(imgData)
-    this.reply(img)
+    let img = await renderImgData(imgData)
+    this.reply(await this.renderImg("genshin", "html/payLog/payLog", img, { retType: "base64" }))
 
     // 存储数据
     await this.writeData(imgData)
@@ -129,13 +129,15 @@ export class payLog extends plugin {
         (await redis.get(`Yz:genshin:payLog:${uid}`)) ||
         (await redis.get(`Yz:genshin:gachaLog:url:${uid}`))
       if (this.authKey) {
-        this.reply("正在获取数据,可能需要30s")
+        this.reply("正在获取数据，可能需要30s")
         let imgData = await new PayData(this.authKey).filtrateData()
         if (imgData?.errorMsg) {
           this.reply(imgData.errorMsg)
         } else {
-          let img = await renderImg(imgData)
-          this.reply(img)
+          let img = await renderImgData(imgData)
+          this.reply(
+            await this.renderImg("genshin", "html/payLog/payLog", img, { retType: "base64" }),
+          )
           await this.writeData(imgData)
         }
         return true

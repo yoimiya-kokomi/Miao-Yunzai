@@ -1,4 +1,3 @@
-import puppeteer from "../../../lib/puppeteer/puppeteer.js"
 import fetch from "node-fetch"
 import moment from "moment"
 import lodash from "lodash"
@@ -323,9 +322,9 @@ export class HtmlData extends base {
   }
 }
 
-export async function renderImg(data) {
+export async function renderImgData(data) {
   const htmlData = new HtmlData(data)
-  const imgDatas = {
+  return {
     ...htmlData.screenData,
     topData: htmlData.getTopData(),
     barData: JSON.stringify(htmlData.getBarData()),
@@ -333,6 +332,4 @@ export async function renderImg(data) {
     saveId: htmlData.uid,
     uid: htmlData.uid,
   }
-  let img = await puppeteer.screenshot("payLog", imgDatas)
-  return img
 }

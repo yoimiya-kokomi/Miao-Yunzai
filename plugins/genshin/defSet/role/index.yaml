@@ -1,8 +1,8 @@
 # 成就
-achievement: 1909
+achievement: 1923
 
 # 角色数
-avatar: 125
+avatar: 127
 
 # 等级
 level: 60
@@ -23,10 +23,10 @@ exquisite_chest: 3467
 common_chest: 3915
 
 # 传送点
-way_point: 882
+way_point: 883
 
 # 秘境
-domain: 74
+domain: 76
 
 # 风神瞳
 anemoculus: 66

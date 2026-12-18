@@ -46,8 +46,6 @@ export default class RoleIndex extends base {
     })
 
     this.areaName = lodash.invert(this.area)
-
-    this.headIndexStyle = `<style> .head_box { background: url(${this.screenData.pluResPath}img/roleIndex/namecard/${lodash.random(1, 8)}.png) #f5f5f5; background-position-x: 30px; background-repeat: no-repeat; border-radius: 15px; font-family: tttgbnumber; padding: 10px 20px; position: relative; background-size: auto 101%; }</style>`
   }
 
   async roleCard() {
@@ -285,12 +283,12 @@ export default class RoleIndex extends base {
     const exLine = {
       8: [
         area => ({
-          name: "声望",
-          text: `${area.level}级`,
-        }),
-        area => ({
           name: "梦之树",
           text: `${area.offerings?.[0]?.level ?? 0}级`,
+        }),
+        area => ({
+          name: "甘露池",
+          text: `${area.offerings?.[1]?.level ?? 0}级`,
         }),
       ],
       19: [
@@ -360,7 +358,6 @@ export default class RoleIndex extends base {
       line,
       explor,
       basicInfo,
-      headIndexStyle: this.headIndexStyle,
       ...this.screenData,
       gamename: resIndex?.role?.nickname ?? 0,
       avatar,

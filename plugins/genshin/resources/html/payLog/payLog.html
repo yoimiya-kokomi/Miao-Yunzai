@@ -6,8 +6,16 @@
   <link rel="shortcut icon" href="#" />
   <link rel="stylesheet" type="text/css" href="{{pluResPath}}html/payLog/payLog.css" />
   <link rel="preload" href="{{resPath}}font/tttgbnumber.ttf" as="font">
-  <link rel="preload" href="{{pluResPath}}img/namecard/{{headImg}}.png" as="image">
-  {{@headStyle}}
+  <style>
+    .head_box {
+      background-color: #f5f5f5;
+      background-image: url('{{_miao_path}}{{headImg}}');
+      background-position: right;
+      background-size: auto 100%;
+      background-repeat: no-repeat;
+      border-radius: 15px 50px 50px 15px;
+    }
+  </style>
 </head>
 
 <body>
