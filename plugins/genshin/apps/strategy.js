@@ -69,6 +69,11 @@ export class strategy extends plugin {
 
     this.oss =
       "?x-oss-process=image//resize,s_1200/quality,q_90/auto-orient,0/interlace,1/format,jpg"
+
+    /** 兜底：米游社搜索接口（合集接口只返回前20篇，新角色攻略帖会被挤出，故用搜索兜底） */
+    this.searchUrl = "https://bbs-api.miyoushe.com/post/wapi/searchPosts"
+    /** 攻略图优先作者UID：西风驿站/猫冬=74019947，其余可按来源扩展 */
+    this.preferUid = ["74019947"]
   }
 
   /** 初始化创建配置文件 */
@@ -100,7 +105,7 @@ export class strategy extends plugin {
 
     /** 主角特殊处理 */
     if (["10000005", "10000007", "20000000"].includes(String(role.roleId))) {
-      let travelers = ["风主", "岩主", "雷主", "草主", "水主"]
+      let travelers = ["风主", "岩主", "雷主", "草主", "水主", "火主", "冰主"]
       if (!travelers.includes(role.alias)) {
         let msg = "请选择："
         for (let sub of travelers) {
@@ -195,6 +200,11 @@ export class strategy extends plugin {
       }
     }
 
+    /** 合集前20篇未命中时，用米游社搜索接口分页兜底 */
+    if (!url) {
+      url = await this.searchImgByName(name)
+    }
+
     if (!url) {
       this.e.reply([
         `暂无${name}攻略（${this.source[group - 1]}）\n请尝试其他的攻略来源查询\n#攻略帮助，查看说明`,
@@ -212,6 +222,90 @@ export class strategy extends plugin {
     logger.mark(`${this.e.logFnc} 下载${name}攻略成功`)
 
     return true
+  }
+
+  /**
+   * 兜底：按角色名分页搜索攻略图
+   * 合集接口只返回前20篇且不支持翻页，新角色攻略帖会被挤出，故改用 searchPosts 分页查找
+   * 优先取攻略作者(如西风驿站/猫冬)发布的"一图流/图鉴"帖，其次取标题含角色名的帖
+   */
+  async searchImgByName(name) {
+    /** 取某帖中面积最大的图片URL */
+    const pickLargest = (val) => {
+      let images = val.image_list || []
+      if (!images.length) return false
+      let max = 0
+      images.forEach((v, i) => {
+        if (Number(v.size) >= Number(images[max].size)) max = i
+      })
+      return images[max].url
+    }
+
+    /** 分页搜索，返回候选帖(val,isPrefer,isGuide) */
+    const doSearch = async (keyword, maxPage) => {
+      let lastId = ""
+      let isLast = false
+      let candidates = []
+      for (let page = 0; page < maxPage; page++) {
+        let url = `${this.searchUrl}?gids=2&size=20&keyword=${encodeURIComponent(keyword)}`
+        if (lastId) url += `&last_id=${lastId}`
+
+        let res = await fetch(url, {
+          method: "get",
+          headers: {
+            Referer: "https://www.miyoushe.com",
+            "User-Agent": "Mozilla/5.0",
+          },
+        })
+        if (!res.ok) break
+        let data = (await res.json()).data
+        if (!data || !data.posts || !data.posts.length) break
+
+        for (let val of data.posts) {
+          let subject = val.post.subject || ""
+          if (!subject.includes(name)) continue
+          let uid = String(val.post.uid || "")
+          let isPrefer = this.preferUid.includes(uid)
+          let isGuide = /攻略|图鉴|一图流|养成|配装|培养/.test(subject)
+          candidates.push({ val, isPrefer, isGuide })
+        }
+
+        isLast = !!data.is_last
+        lastId = data.last_id
+        if (isLast || !lastId) break
+      }
+      return candidates
+    }
+
+    try {
+      /** 第一轮：角色名+一图流，优先命中攻略作者(西风驿站/猫冬)的图鉴帖 */
+      let pre = await doSearch(`${name}一图流`, 3)
+      let prefer = pre.filter((c) => c.isPrefer)
+      if (prefer.length) {
+        let url = pickLargest(prefer[0].val)
+        if (url) {
+          logger.mark(`${this.e.logFnc} 搜索兜底命中(优先来源)：${prefer[0].val.post.subject}`)
+          return url
+        }
+      }
+
+      /** 第二轮：纯角色名分页搜索，按 攻略作者 > 攻略类标题 > 图片多 排序 */
+      let candidates = await doSearch(name, 8)
+      if (!candidates.length) return false
+      candidates.sort((a, b) => {
+        if (a.isPrefer !== b.isPrefer) return a.isPrefer ? -1 : 1
+        if (a.isGuide !== b.isGuide) return a.isGuide ? -1 : 1
+        return (b.val.image_list || []).length - (a.val.image_list || []).length
+      })
+      let url = pickLargest(candidates[0].val)
+      if (url) {
+        logger.mark(`${this.e.logFnc} 搜索兜底命中：${candidates[0].val.post.subject}`)
+      }
+      return url
+    } catch (error) {
+      logger.error(`米游社搜索兜底报错：${error}`)
+      return false
+    }
   }
 
   /** 获取数据 */
