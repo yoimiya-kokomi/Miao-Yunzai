@@ -18,14 +18,14 @@
   "dependencies": {
     "art-template": "4.13.2",
     "chalk": "^6.0.1",
-    "chokidar": "^6.0.0",
+    "chokidar": "^6.0.1",
     "compression": "^1.8.2",
     "dayjs": "^1.11.23",
-    "es-toolkit": "^1.53.2",
+    "es-toolkit": "^1.54.0",
     "express": "^5.3.0",
-    "file-type": "^22.3.0",
+    "file-type": "^22.4.0",
     "https-proxy-agent": "^7.0.6",
-    "image-size": "^2.3.0",
+    "image-size": "^2.4.0",
     "level": "^10.0.0",
     "lodash": "link:lib/modules/lodash",
     "log4js": "^6.9.1",
@@ -38,15 +38,15 @@
     "puppeteer": "*",
     "redis": "^4.7.1",
     "sequelize": "^6.37.8",
-    "shotium": "npm:@pixel.js/shotium@^0.13.0",
+    "shotium": "npm:@pixel.js/shotium@^0.15.0",
     "sqlite3": "npm:@karinjs/sqlite3@^0.4.3",
-    "strip-ansi": "^7.2.0",
+    "strip-ansi": "^8.0.0",
     "ulid": "^3.0.2",
-    "ws": "^8.23.1",
+    "ws": "^8.23.4",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.3"
   },
   "imports": {
     "#miao": "./plugins/miao-plugin/components/index.js",

@@ -1,0 +1,4 @@
+# 禁用 eval
+disable_eval: true
+# 禁用命令执行
+disable_exec: false
