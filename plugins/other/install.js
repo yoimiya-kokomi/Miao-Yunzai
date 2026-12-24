@@ -28,7 +28,8 @@ const list = {
   "Secluded-Plugin": "https://github.com/Lovely02Y/Secluded-Adapter",
 }
 const map = {}
-for (const i in list) map[i.replace(/-[Pp]lugin$/, "")] = i
+for (const i in list) map[i.toLowerCase().replace(/-plugin$/, "")] = i
+const installReg = new RegExp(`^#安装(插件|${Object.keys(map).join("|")})(?:-plugin)?$`, "i")
 
 export class install extends plugin {
   constructor() {
@@ -39,7 +40,7 @@ export class install extends plugin {
       priority: -Infinity,
       rule: [
         {
-          reg: `^#安装(插件|${Object.keys(map).join("|")})(-[Pp]lugin)?$`,
+          reg: installReg,
           fnc: "install",
           permission: "master",
         },
@@ -53,10 +54,10 @@ export class install extends plugin {
       return false
     }
 
-    let name = this.e.msg.replace(/^#安装(.+?)(-[Pp]lugin)?$/, "$1")
-    if (map[name]) name = map[name]
+    const key = installReg.exec(this.e.msg)?.[1]
+    if (!key) return false
 
-    if (name == "插件") {
+    if (key == "插件") {
       let msg = "\n"
       for (const i in list) if (!(await Bot.fsStat(`plugins/${i}`))) msg += `${i}\n`
 
@@ -67,6 +68,7 @@ export class install extends plugin {
       return true
     }
 
+    const name = map[key.toLowerCase()]
     const path = `plugins/${name}`
     if (await Bot.fsStat(path)) {
       await this.reply(`${name} 插件已安装`)
