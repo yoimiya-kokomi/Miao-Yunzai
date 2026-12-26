@@ -8,8 +8,8 @@ default:
     - 云崽
     - 云宝
 
-  addLimit: 0    # 是否限制添加消息 0-所有群员 1-群管理员 2-主人
-  addPrivate: 1  # 是否允许私聊添加
+  addLimit: 2    # 是否限制添加消息 0-所有群员 1-群管理员 2-主人
+  addPrivate: 0  # 是否允许私聊添加
   addReply: 1    # 是否回复触发消息
   addAt: 0       # 是否提及触发用户
   addRecall: 60  # 是否撤回回复消息
