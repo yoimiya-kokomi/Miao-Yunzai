@@ -505,6 +505,53 @@ Bot.adapter.push(
       })
     }
 
+    sendPoke(data, user_id) {
+      Bot.makeLog(
+        "info",
+        "戳一戳",
+        `${data.self_id} => ${data.group_id ? `${data.group_id}, ` : ""}${user_id}`,
+        true,
+      )
+      return data.bot.sendApi("send_poke", {
+        group_id: data.group_id,
+        user_id,
+      })
+    }
+
+    setMsgEmojiLike(data, message_id, emoji_id, set) {
+      Bot.makeLog(
+        "info",
+        `${set ? "添加" : "删除"}表情表态：${message_id} ${emoji_id}`,
+        `${data.self_id} => ${data.group_id}`,
+        true,
+      )
+      return data.bot.sendApi("set_msg_emoji_like", {
+        message_id,
+        emoji_id,
+        set,
+      })
+    }
+
+    async fetchEmojiLike(data, message_id, emoji_id, opts) {
+      const res = (
+        await data.bot.sendApi("fetch_emoji_like", {
+          message_id,
+          emoji_id,
+          ...opts,
+        })
+      ).data
+      return {
+        is_end: res.isLastPage,
+        ...res,
+        users: res.emojiLikesList.map(i => ({
+          id: i.tinyId,
+          nickname: i.nickName,
+          head_url: i.headUrl,
+          ...i,
+        })),
+      }
+    }
+
     setGroupName(data, group_name) {
       Bot.makeLog("info", `设置群名：${group_name}`, `${data.self_id} => ${data.group_id}`, true)
       return data.bot.sendApi("set_group_name", {
@@ -837,6 +884,7 @@ Bot.adapter.push(
           return this.avatar || `https://q.qlogo.cn/g?b=qq&s=0&nk=${user_id}`
         },
         getChatHistory: this.getFriendMsgHistory.bind(this, i),
+        poke: this.sendPoke.bind(this, i, user_id),
         thumbUp: this.sendLike.bind(this, i),
         delete: this.deleteFriend.bind(this, i),
         getFileUrl: this.getPrivateFileUrl.bind(this, i),
@@ -874,7 +922,7 @@ Bot.adapter.push(
         getAvatarUrl() {
           return this.avatar || `https://q.qlogo.cn/g?b=qq&s=0&nk=${user_id}`
         },
-        poke: this.sendGroupMsg.bind(this, i, { type: "poke", qq: user_id }),
+        poke: this.sendPoke.bind(this, i, user_id),
         mute: this.setGroupBan.bind(this, i, user_id),
         kick: this.setGroupKick.bind(this, i, user_id),
         get is_friend() {
@@ -944,7 +992,10 @@ Bot.adapter.push(
         getMemberList: this.getMemberList.bind(this, i),
         getMemberMap: this.getMemberMap.bind(this, i),
         pickMember: this.pickMember.bind(this, i, group_id),
-        pokeMember: qq => this.sendGroupMsg(i, { type: "poke", qq }),
+        pokeMember: this.sendPoke.bind(this, i),
+        setReaction: (seq, id) => this.setMsgEmojiLike(i, seq, id, true),
+        delReaction: (seq, id) => this.setMsgEmojiLike(i, seq, id, false),
+        getReactionUsers: this.fetchEmojiLike.bind(this, i),
         setName: this.setGroupName.bind(this, i),
         setAvatar: this.setGroupAvatar.bind(this, i),
         setAdmin: this.setGroupAdmin.bind(this, i),
@@ -1121,6 +1172,7 @@ Bot.adapter.push(
 
     makeMessage(data) {
       data.message = this.parseMsg(data.message)
+      data.seq ??= data.message_id
       switch (data.message_type) {
         case "private": {
           const name =
