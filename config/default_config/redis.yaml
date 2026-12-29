@@ -1,7 +1,7 @@
 # 存储驱动: sqlite (默认使用内置 node:sqlite，免安装 Redis) | redis (连接外部 Redis/Valkey 服务)
 driver: sqlite
 # SQLite 数据库文件路径 (driver 为 sqlite 时生效)
-sqlitePath: data/redis.sqlite
+sqlitePath: data/db/redis.sqlite
 # 首次启用 sqlite 时，若检测到原 Redis 服务在线，是否自动无损迁移键值与剩余过期时间
 autoMigrate: true
 # 是否在 host:port 开启内置 RESP2 TCP 兼容监听 (供需直连 6379 端口的外部进程使用)

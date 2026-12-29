@@ -77,10 +77,9 @@ RUN sed -i "s|deb.debian.org|'"$APTURL"'|g" /etc/apt/sources.list.d/debian.sourc
  && sed -i "s|http://'"$APTURL"'|https://'"$APTURL"'|" /etc/apt/sources.list.d/debian.sources\
  && apt update\
  && apt full-upgrade -y\
- && apt install -y curl git valkey-server '"$APTDEP"'\
+ && apt install -y curl git '"$APTDEP"'\
  && apt autoremove --purge\
  && apt clean\
- && ln -vsf valkey-server /bin/redis-server\
  && git config --global --add safe.directory "*"\
  && npm install -g pnpm --registry "'"$NPMURL"'"\
  && rm -rf /var/cache/* /var/log/* /var/lib/apt /root/.npm\
