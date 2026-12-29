@@ -1,3 +1,10 @@
+# 3.1.4
+
+* 默认使用 Node.js 内置 `node:sqlite` 模拟全局 Redis（落盘至 `data/redis.sqlite`），免安装外部 Redis / Valkey 服务
+  * 完整兼容 String、Hash、List、Set、ZSet、`SCAN`、`multi` 原子事务与毫秒级 TTL 级联过期
+  * 首次启动若检测到原 Redis 服务在线，自动无损迁移全部键值与剩余过期时间（亦可执行 `pnpm redis:migrate` 手动迁移）
+  * 支持在 `config/config/redis.yaml` 中设置 `listen: true` 开启本地 RESP2 TCP 兼容监听，或设置 `driver: redis` 切换外部 Redis 服务
+
 # 3.1.3
 
 * 支持协议端：QQBot、go-cqhttp → OneBotv11、Lagrange

@@ -1,6 +1,6 @@
 {
   "name": "trss-yunzai",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "author": "TimeRainStarSky, Yoimiya-Kokomi, Le-niao",
   "description": "Bot",
   "main": "app.js",
@@ -13,7 +13,8 @@
     "stop": "pm2 stop config/pm2.yaml",
     "restart": "pm2 restart config/pm2.yaml",
     "log": "pm2 log --lines 100",
-    "lint": "git ls-files '*.js'|xargs prettier --write --list-different"
+    "lint": "git ls-files '*.js'|xargs prettier --write --list-different",
+    "redis:migrate": "node lib/tools/redis-migrate.js"
   },
   "dependencies": {
     "art-template": "4.13.2",
